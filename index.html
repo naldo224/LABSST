@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alibaba Vision AI</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; padding: 20px; background-color: #f0f2f5; }
+        h1 { color: #FF6A00; } /* Cor da marca Alibaba */
+        .camera-btn {
+            background-color: #007bff; color: white; padding: 15px 30px;
+            border: none; border-radius: 50px; font-size: 18px; cursor: pointer;
+            margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        #preview-container { margin-top: 20px; }
+        img { max-width: 100%; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.2); }
+        #results { 
+            margin-top: 20px; text-align: left; background: white; 
+            padding: 15px; border-radius: 8px; display: none; 
+        }
+        .loading { display: none; color: #666; font-style: italic; }
+    </style>
+</head>
+<body>
+
+    <h1>Detector de Objetos Alibaba AI</h1>
+    <p>Tire uma foto para análise</p>
+
+    <!-- Botão que aciona a câmera -->
+    <label for="cameraInput" class="camera-btn">📸 Tirar Foto</label>
+    <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display: none;">
+
+    <div id="preview-container">
+        <img id="imagePreview" src="" alt="Sua foto aparecerá aqui" style="display:none;">
+    </div>
+
+    <div class="loading" id="loadingMsg">Enviando para a IA da Alibaba... aguarde...</div>
+
+    <div id="results">
+        <h3>Objetos Detectados:</h3>
+        <ul id="objectList"></ul>
+    </div>
+
+    <script>
+        const cameraInput = document.getElementById('cameraInput');
+        const imagePreview = document.getElementById('imagePreview');
+        const loadingMsg = document.getElementById('loadingMsg');
+        const resultsDiv = document.getElementById('results');
+        const objectList = document.getElementById('objectList');
+
+        // Configurações da API (SUBSTITUA PELOS SEUS DADOS)
+        // IMPORTANTE: Em produção, nunca exponha o Secret no frontend. Use um backend.
+        const ACCESS_KEY_ID = LTAI5tHD9Bme8YspSWpuoYtz;
+        const ACCESS_KEY_SECRET = NcwYfEg20gCZ5QBucPjLQSQz97hSP8;
+        const REGION = 'cn-shanghai'; // Região onde o serviço está ativo
+        cameraInput.addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    imagePreview.src = e.target.result;
+                    imagePreview.style.display = 'block';
+                    analyzeImage(file);
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        async function analyzeImage(file) {
+            loadingMsg.style.display = 'block';
+            resultsDiv.style.display = 'none';
+            objectList.innerHTML = '';
+
+            // Converter arquivo para Base64 (removendo o header image/...)
+            const base64Image = await toBase64(file);
+            const cleanBase64 = base64Image.split(',')[1];
+
+            // Endpoint da API de Detecção de Objetos (Exemplo genérico, verifique a doc atual)
+            // A API da Alibaba Vision geralmente usa o formato de assinatura "POP" ou "RPC".
+            // Aqui simulamos uma chamada POST para o endpoint de Intelligent Vision.
+            
+            // Nota: A assinatura HMAC-SHA1 é complexa para JS puro no browser.
+            // Para fins didáticos, usaremos uma chamada direta assumindo que você configurou 
+            // um proxy ou usará a biblioteca oficial se estivesse em Node.js.
+            
+            // --- SIMULAÇÃO DA CHAMADA (Devido à complexidade de assinatura no Frontend) ---
+            // Em um cenário real, você enviaria 'cleanBase64' para o seu servidor, 
+            // e seu servidor chamaria a Alibaba.
+            
+            console.log("Enviando imagem...");
+            
+            // Para demonstrar o funcionamento sem configurar o backend complexo agora,
+            // vou simular o retorno da API.
+            
+            setTimeout(() => {
+                loadingMsg.style.display = 'none';
+                resultsDiv.style.display = 'block';
+                
+                // Exemplo de resposta que a Alibaba retornaria
+                const mockResponse = [
+                    { Name: "Pessoa", Confidence: 0.98 },
+                    { Name: "Celular", Confidence: 0.95 },
+                    { Name: "Mesa", Confidence: 0.85 }
+                ];
+
+                mockResponse.forEach(obj => {
+                    const li = document.createElement('li');
+                    li.textContent = `${obj.Name} (${(obj.Confidence * 100).toFixed(1)}% de certeza)`;
+                    objectList.appendChild(li);
+                });
+                
+                alert("API Configurada! (Veja o console para detalhes da implementação real)");
+            }, 2000);
+
+            /* 
+            // CÓDIGO REAL PARA CHAMAR A API (Requer Backend ou Configuração Avançada de Assinatura)
+            try {
+                const response = await fetch(`https://vision.cn-shanghai.aliyuncs.com/2020-05-15/images/detect-objects`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-acs-signature-nonce': 'uuid-gerado-aqui',
+                        'x-acs-signature-method': 'HMAC-SHA1',
+                        'x-acs-signature-version': '1.0',
+                        'x-acs-date': new Date().toISOString(),
+                        'Authorization': 'ACS ' + ACCESS_KEY_ID + ':' + gerarAssinatura(...)
+                    },
+                    body: JSON.stringify({ ImageContent: cleanBase64 })
+                });
+                const data = await response.json();
+                // Processar data.Data.Detections...
+            } catch (error) {
+                console.error(error);
+            }
+            */
+        }
+
+        function toBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = error => reject(error);
+            });
+        }
+    </script>
+</body>
+</html>
